@@ -17,6 +17,7 @@ import {useLocation} from "@docusaurus/router"
 import ReactGA from "react-ga4"
 import SpotlightSpan from "@site/src/components/home/components/SpotlightCursor"
 import {common_styles} from "@site/src/constants/styles"
+import BlogCTA from "@site/src/components/blog/BlogCTA"
 
 function BlogListPageMetadata(props: Props): JSX.Element {
   const {metadata} = props
@@ -65,8 +66,14 @@ function BlogListPageContent({metadata, items, sidebar}: Props): JSX.Element {
 
   return (
     <BlogLayout sidebar={sidebar}>
-      <div className="flex flex-col md:flex-row items-start w-full">
-        <div className={clsx("w-full md:w-9/12 md:pr-5", featuredItems.length == 0 ? "md:w-full" : "border-right")}>
+      <div className="flex flex-col lg:flex-row items-start w-full">
+        {/* Left sidebar with CTA - Hidden on small screens */}
+        <div className="hidden lg:block lg:w-60 flex-shrink-0 -ml-24 xl:-ml-32">
+          <BlogCTA />
+        </div>
+
+        {/* Main content area */}
+        <div className={clsx("w-full flex-1", featuredItems.length > 0 ? "lg:pr-12 xl:pr-16" : "lg:pr-8 xl:pr-12")}>
           <div className="flex flex-col lg:gap-0 items-start xl:items-center xl:flex-row justify-between w-full py-5 px-2 md:px-0 mt-12">
             <div className="flex flex-col mt-2">
               <SpotlightSpan
@@ -84,13 +91,21 @@ function BlogListPageContent({metadata, items, sidebar}: Props): JSX.Element {
               Insights, updates, and thoughts on building faster with AI in the CLI
             </span>
           </div>
+          
+          {/* Show CTA on mobile/tablet */}
+          <div className="lg:hidden mb-8 px-2 md:px-0">
+            <BlogCTA />
+          </div>
+          
           <BlogCategories items={items} onCategoryClick={handleCategoryClick} activeCategory={activeCategory} />
           <BlogPostList items={filteredItems.slice(0, visibleItems)} />
           {visibleItems < filteredItems.length && <LoadMoreButton handleLoadMore={handleLoadMore} />}
           <BlogListPaginator metadata={metadata} />
         </div>
+
+        {/* Right sidebar with featured posts */}
         {featuredItems.length > 0 ? (
-          <div className="w-full md:w-3/12 hidden md:block md:pl-5 featured-posts-container bg-white dark:bg-black">
+          <div className="w-full lg:w-80 flex-shrink-0 hidden md:block featured-posts-container bg-white dark:bg-black">
             <BlogFeaturedPosts items={featuredItems} />
           </div>
         ) : null}
